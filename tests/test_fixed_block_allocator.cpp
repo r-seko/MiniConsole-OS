@@ -4,38 +4,44 @@
 using namespace miniconsole::core::memory;
 
 TEST(FixedBlockAllocatorTest, BasicAllocationAndDeallocation) {
-    FixedBlockAllocator allocator(32, 10);
+    constexpr int kBlockSize = 32;
+    constexpr int kBlockCount = 10;
+    FixedBlockAllocator allocator(FixedBlockAllocator::BlockSize{kBlockSize},
+                                  FixedBlockAllocator::BlockCount{kBlockCount});
 
     EXPECT_EQ(allocator.get_active_allocation_count(), 0);
 
-    void *p1 = allocator.allocate();
-    void *p2 = allocator.allocate();
+    void *block_one = allocator.allocate();
+    void *block_two = allocator.allocate();
 
-    EXPECT_NE(p1, nullptr);
-    EXPECT_NE(p2, nullptr);
-    EXPECT_NE(p1, p2);
+    EXPECT_NE(block_one, nullptr);
+    EXPECT_NE(block_two, nullptr);
+    EXPECT_NE(block_one, block_two);
     EXPECT_EQ(allocator.get_active_allocation_count(), 2);
     EXPECT_EQ(allocator.get_total_allocation_count(), 2);
 
-    allocator.deallocate(p1);
+    allocator.deallocate(block_one);
     EXPECT_EQ(allocator.get_active_allocation_count(), 1);
 
-    allocator.deallocate(p2);
+    allocator.deallocate(block_two);
     EXPECT_EQ(allocator.get_active_allocation_count(), 0);
 }
 
 TEST(FixedBlockAllocatorTest, PoolExhaustion) {
-    FixedBlockAllocator allocator(16, 2);
+    constexpr int kBlockSize = 16;
+    constexpr int kBlockCount = 2;
+    FixedBlockAllocator allocator(FixedBlockAllocator::BlockSize{kBlockSize},
+                                  FixedBlockAllocator::BlockCount{kBlockCount});
 
-    void *p1 = allocator.allocate();
-    void *p2 = allocator.allocate();
-    void *p3 = allocator.allocate();
+    void *block_one = allocator.allocate();
+    void *block_two = allocator.allocate();
+    void *block_three = allocator.allocate();
 
-    EXPECT_NE(p1, nullptr);
-    EXPECT_NE(p2, nullptr);
-    EXPECT_EQ(p3, nullptr);
+    EXPECT_NE(block_one, nullptr);
+    EXPECT_NE(block_two, nullptr);
+    EXPECT_EQ(block_three, nullptr);
 
-    allocator.deallocate(p1);
-    void *p4 = allocator.allocate();
-    EXPECT_NE(p4, nullptr);
+    allocator.deallocate(block_one);
+    void *block_four = allocator.allocate();
+    EXPECT_NE(block_four, nullptr);
 }

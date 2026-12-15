@@ -8,7 +8,15 @@ namespace miniconsole::core::memory {
 
 class FixedBlockAllocator {
   public:
-    FixedBlockAllocator(std::size_t blockSize, std::size_t blockCount);
+    struct BlockSize {
+        std::size_t value;
+    };
+
+    struct BlockCount {
+        std::size_t value;
+    };
+
+    FixedBlockAllocator(BlockSize blockSize, BlockCount blockCount);
     ~FixedBlockAllocator();
 
     FixedBlockAllocator(const FixedBlockAllocator &) = delete;

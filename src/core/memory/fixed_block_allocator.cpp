@@ -4,10 +4,11 @@
 
 namespace miniconsole::core::memory {
 
-FixedBlockAllocator::FixedBlockAllocator(std::size_t blockSize, std::size_t blockCount)
-    : block_size_(std::max(blockSize, sizeof(Node))), block_count_(blockCount) {
-    if (block_count_ == 0)
+FixedBlockAllocator::FixedBlockAllocator(BlockSize blockSize, BlockCount blockCount)
+    : block_size_(std::max(blockSize.value, sizeof(Node))), block_count_(blockCount.value) {
+    if (block_count_ == 0) {
         return;
+    }
 
     raw_pool_ = new std::uint8_t[block_size_ * block_count_];
 
@@ -26,7 +27,7 @@ FixedBlockAllocator::~FixedBlockAllocator() {
 }
 
 void *FixedBlockAllocator::allocate() {
-    if (!free_list_) {
+    if (free_list_ == nullptr) {
         return nullptr;
     }
 
@@ -40,8 +41,9 @@ void *FixedBlockAllocator::allocate() {
 }
 
 void FixedBlockAllocator::deallocate(void *ptr) {
-    if (!ptr)
+    if (ptr == nullptr) {
         return;
+    }
 
     Node *node = reinterpret_cast<Node *>(ptr);
     node->next = free_list_;
@@ -49,5 +51,4 @@ void FixedBlockAllocator::deallocate(void *ptr) {
 
     active_allocations_.fetch_sub(1, std::memory_order_relaxed);
 }
-
 } // namespace miniconsole::core::memory
